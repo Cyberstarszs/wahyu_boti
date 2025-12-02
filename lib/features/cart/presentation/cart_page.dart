@@ -1,7 +1,7 @@
- 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -10,15 +10,29 @@ import '../application/cart_controller.dart';
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
 
+  String _assetForMenuId(String id) {
+    if (id == '1') return 'assets/images/p1.png';
+    if (id == '2') return 'assets/images/p2.png';
+    if (id == '3') return 'assets/images/p3.png';
+    return 'assets/images/p1.png';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartState = ref.watch(cartControllerProvider);
     final cartController = ref.read(cartControllerProvider.notifier);
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         leading: const SizedBox.shrink(),
-        title: const Text('Keranjang Saya'),
+        title: const Text(
+          'Keranjang Saya',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         centerTitle: true,
       ),
       body: cartState.when(
@@ -26,6 +40,7 @@ class CartPage extends ConsumerWidget {
           if (items.isEmpty) {
             return const Center(child: Text('Keranjang kosong'));
           }
+
           final subtotal = items.fold<double>(
             0.0,
             (prev, e) => prev + e.totalPrice,
@@ -44,6 +59,9 @@ class CartPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.s),
                     itemBuilder: (_, index) {
                       final cartItem = items[index];
+                      final img =
+                          _assetForMenuId(cartItem.item.id.toString());
+
                       return Container(
                         padding: const EdgeInsets.all(AppSpacing.m),
                         decoration: BoxDecoration(
@@ -60,11 +78,16 @@ class CartPage extends ConsumerWidget {
                         child: Row(
                           children: [
                             Container(
-                              width: 60,
-                              height: 60,
+                              width: 70,
+                              height: 70,
                               decoration: BoxDecoration(
-                                color: Colors.red.shade100,
+                                color: AppColors.primaryRed,
                                 borderRadius: BorderRadius.circular(14),
+                              ),
+                              padding: const EdgeInsets.all(6),
+                              child: Image.asset(
+                                img,
+                                fit: BoxFit.cover,
                               ),
                             ),
                             const SizedBox(width: AppSpacing.m),
@@ -91,6 +114,7 @@ class CartPage extends ConsumerWidget {
                               ),
                             ),
                             Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
                                   'Rp ${cartItem.totalPrice.toStringAsFixed(0)}',

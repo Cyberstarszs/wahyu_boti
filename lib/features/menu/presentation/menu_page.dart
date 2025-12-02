@@ -1,7 +1,7 @@
- 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../shared/models/menu_item.dart';
@@ -22,21 +22,47 @@ class _MenuPageState extends ConsumerState<MenuPage> {
     final menuState = ref.watch(menuControllerProvider);
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Menu'),
+        elevation: 0,
+        backgroundColor: Colors.white,
+        centerTitle: true,
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.black,
+                  size: 18,
+                ),
+                onPressed: () => context.pop(),
+              )
+            : const SizedBox.shrink(),
+        title: const Text(
+          'Menu',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Colors.black,
+          ),
+        ),
         actions: const [
-          Icon(Icons.notifications_none),
-          SizedBox(width: 16),
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Icon(
+              Icons.notifications_none,
+              color: Colors.black,
+              size: 26,
+            ),
+          ),
         ],
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.l,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(height: AppSpacing.s),
               const Text(
                 'Makanan kita',
                 style: TextStyle(
@@ -45,31 +71,51 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Spesial Untuk Anda',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+              RichText(
+                text: const TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Spesial ',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryRed,
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'Untuk Anda',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.m),
-
-              // Search
               Container(
+                height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.cardGrey,
-                  borderRadius: BorderRadius.circular(18),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFD9D9D9)),
                 ),
                 child: Row(
                   children: const [
-                    Icon(Icons.search, color: AppColors.textGrey),
+                    Icon(Icons.search, color: Color(0xFF8F8F8F)),
                     SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         decoration: InputDecoration(
                           border: InputBorder.none,
+                          isCollapsed: true,
                           hintText: 'Cari Menu Anda',
+                          hintStyle: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF8F8F8F),
+                          ),
                         ),
                       ),
                     ),
@@ -77,8 +123,6 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 ),
               ),
               const SizedBox(height: AppSpacing.m),
-
-              // Tabs: Semua / Unggulan / Terlaris
               Row(
                 children: [
                   _MenuTab(
@@ -86,13 +130,13 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                     selected: _tabIndex == 0,
                     onTap: () => setState(() => _tabIndex = 0),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 18),
                   _MenuTab(
                     label: 'Unggulan',
                     selected: _tabIndex == 1,
                     onTap: () => setState(() => _tabIndex = 1),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 18),
                   _MenuTab(
                     label: 'Terlaris',
                     selected: _tabIndex == 2,
@@ -101,7 +145,6 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 ],
               ),
               const SizedBox(height: AppSpacing.m),
-
               Expanded(
                 child: menuState.when(
                   data: (items) {
@@ -111,9 +154,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        childAspectRatio: 0.8,
+                        mainAxisSpacing: 16,
+                        crossAxisSpacing: 16,
+                        childAspectRatio: 0.70,
                       ),
                       itemCount: filtered.length,
                       itemBuilder: (_, index) {
@@ -122,9 +165,8 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                       },
                     );
                   },
-                  loading: () => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                   error: (e, _) =>
                       Center(child: Text('Gagal memuat menu: $e')),
                 ),
@@ -141,7 +183,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
       return items.where((e) => e.isBestSeller).toList();
     }
     if (_tabIndex == 2) {
-      return items.reversed.toList(); // contoh: terlaris (dummy)
+      return items.reversed.toList();
     }
     return items;
   }
@@ -160,14 +202,32 @@ class _MenuTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const selectedColor = Color(0xFF00C853);
+
     return GestureDetector(
       onTap: onTap,
-      child: Text(
-        label,
-        style: TextStyle(
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          color: selected ? AppColors.primaryRed : AppColors.textGrey,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? selectedColor : Colors.black87,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 4),
+          if (selected)
+            Container(
+              width: 32,
+              height: 3,
+              decoration: BoxDecoration(
+                color: selectedColor,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -178,8 +238,39 @@ class _MenuCard extends StatelessWidget {
 
   const _MenuCard({required this.item});
 
+  String _assetForItem(MenuItem item) {
+    final id = item.id.toString();
+    if (id == '1') return 'assets/images/p1.png';
+    if (id == '2') return 'assets/images/p2.png';
+    if (id == '3') return 'assets/images/p3.png';
+    if (id == '4') return 'assets/images/p3.png';
+    return 'assets/images/p1.png';
+  }
+
+  String _titleForItem(MenuItem item) {
+    return item.name.toUpperCase();
+  }
+
+  String _descForItem(MenuItem item) {
+    final id = item.id.toString();
+    switch (id) {
+      case '1':
+        return 'Nasi + Ayam Geprek + Air Botol';
+      case '2':
+        return 'Nasi + Paha/Sayap + Air Botol';
+      case '3':
+        return 'Nasi + Dada Krispi + Air Botol';
+      case '4':
+        return 'Nasi + Paket Spesial + Air Botol';
+      default:
+        return 'Nasi + Ayam + Air Botol';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final priceText = 'Rp ${item.price.toStringAsFixed(0)}';
+
     return InkWell(
       onTap: () => context.go('/menu-detail/${item.id}'),
       borderRadius: BorderRadius.circular(18),
@@ -189,7 +280,7 @@ class _MenuCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withOpacity(0.05),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
@@ -198,40 +289,72 @@ class _MenuCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Gambar paket
             Container(
-              height: 100,
               decoration: BoxDecoration(
-                color: Colors.red.shade100,
+                color: AppColors.primaryRed,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(18),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    _titleForItem(item),
                     style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Rp ${item.price.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.primaryRed,
+                      color: Colors.white,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: Image.asset(
+                      _assetForItem(item),
+                      height: 70,
+                      width: 70,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _descForItem(item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                    ),
+                  ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                item.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                priceText,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.primaryRed,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
